@@ -236,11 +236,19 @@ public class RecipeEditorDialog extends JDialog implements ThemeManager.ThemeLis
         recipe.detailImageUrl2 = originalRecipe != null ? originalRecipe.detailImageUrl2 : initial + "b";
 
         if (originalRecipe == null) {
-            app.getRecipeService().addNewRecipe(recipe);
+            if (!app.getRecipeService().addNewRecipe(recipe)) {
+                JOptionPane.showMessageDialog(this, app.getRecipeService().getLastError(),
+                        "Save Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
             JOptionPane.showMessageDialog(this, "Recipe '" + recipe.name + "' added successfully!", "Success",
                     JOptionPane.INFORMATION_MESSAGE);
         } else {
-            app.getRecipeService().updateRecipe(recipe);
+            if (!app.getRecipeService().updateRecipe(recipe)) {
+                JOptionPane.showMessageDialog(this, app.getRecipeService().getLastError(),
+                        "Update Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
             JOptionPane.showMessageDialog(this, "Recipe '" + recipe.name + "' updated successfully!", "Success",
                     JOptionPane.INFORMATION_MESSAGE);
         }

@@ -137,10 +137,14 @@ public class EditRecipePanel extends JPanel implements ThemeManager.ThemeListene
                 JOptionPane.WARNING_MESSAGE);
 
         if (confirm == JOptionPane.YES_OPTION) {
-            app.getRecipeService().deleteRecipe(id);
-            app.getThemeManager().notifyDataListeners();
-            JOptionPane.showMessageDialog(app, "'" + name + "' deleted successfully.", "Success",
-                    JOptionPane.INFORMATION_MESSAGE);
+            if (app.getRecipeService().deleteRecipe(id)) {
+                app.getThemeManager().notifyDataListeners();
+                JOptionPane.showMessageDialog(app, "'" + name + "' deleted successfully.", "Success",
+                        JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(app, app.getRecipeService().getLastError(),
+                        "Delete Error", JOptionPane.ERROR_MESSAGE);
+            }
         }
     }
 

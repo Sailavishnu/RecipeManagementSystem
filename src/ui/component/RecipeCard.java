@@ -56,9 +56,13 @@ public class RecipeCard extends RoundedPanel implements ThemeManager.ThemeListen
         favoriteButton.setContentAreaFilled(false);
 
         favoriteButton.addActionListener(e -> {
-            app.getRecipeService().toggleFavorite(recipe.id);
-            updateFavoriteIcon();
-            app.getThemeManager().notifyDataListeners();
+            if (app.getRecipeService().toggleFavorite(recipe.id)) {
+                updateFavoriteIcon();
+                app.getThemeManager().notifyDataListeners();
+            } else {
+                JOptionPane.showMessageDialog(app, app.getRecipeService().getLastError(),
+                        "Favorite Update Error", JOptionPane.ERROR_MESSAGE);
+            }
         });
         updateFavoriteIcon();
 

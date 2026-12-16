@@ -51,7 +51,7 @@ public class RecipeService {
             recipe.detailImageUrl2 = recipe.imageUrl + "b";
     }
 
-    public void addNewRecipe(Recipe recipe) {
+    public boolean addNewRecipe(Recipe recipe) {
         String newId = "r" + recipeIdCounter.getAndIncrement();
         recipe.id = newId;
 
@@ -59,19 +59,30 @@ public class RecipeService {
 
         if (DataPersistence.addRecipe(recipe)) {
             recipes.put(newId, recipe);
+            return true;
         }
+        return false;
     }
 
-    public void updateRecipe(Recipe updatedRecipe) {
+    public boolean updateRecipe(Recipe updatedRecipe) {
         if (DataPersistence.updateRecipe(updatedRecipe)) {
             recipes.put(updatedRecipe.id, updatedRecipe);
+            return true;
         }
+        return false;
     }
 
-    public void deleteRecipe(String recipeId) {
+    public boolean deleteRecipe(String recipeId) {
         if (DataPersistence.deleteRecipe(recipeId)) {
             recipes.remove(recipeId);
+            return true;
         }
+        return false;
+    }
+
+    public String getLastError() {
+        String err = DataPersistence.getLastError();
+        return (err == null || err.isEmpty()) ? "Unable to complete storage operation." : err;
     }
 
     public List<Recipe> getAllRecipes() {
@@ -82,14 +93,16 @@ public class RecipeService {
         return recipes.get(id);
     }
 
-    public void toggleFavorite(String recipeId) {
+    public boolean toggleFavorite(String recipeId) {
         Recipe recipe = recipes.get(recipeId);
         if (recipe != null) {
             boolean newState = !recipe.isFavorite;
             if (DataPersistence.updateFavorite(recipeId, newState)) {
                 recipe.isFavorite = newState;
+                return true;
             }
         }
+        return false;
     }
 
     public List<Recipe> getFavoriteRecipes() {
