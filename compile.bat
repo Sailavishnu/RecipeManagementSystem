@@ -19,8 +19,11 @@ javac -encoding UTF-8 -d bin -source 8 -target 8 ^
   src/model/UserSession.java ^
   src/service/RecipeService.java ^
   src/service/AuthenticationService.java ^
+  src/service/BackupService.java ^
   src/database/DataPersistence.java ^
+  src/database/SampleRecipeSeeder.java ^
   src/util/ThemeManager.java ^
+  src/util/Logger.java ^
   src/ui/component/RoundedPanel.java ^
   src/ui/component/RecipeCard.java ^
   src/ui/panel/SidebarPanel.java ^
