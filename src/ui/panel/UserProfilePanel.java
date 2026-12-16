@@ -20,8 +20,8 @@ public class UserProfilePanel extends JPanel implements ThemeManager.ThemeListen
         setBorder(BorderFactory.createEmptyBorder(30, 50, 50, 50));
         setOpaque(false);
 
-        String username = app.getUserSession().getCurrentRole().toString().replace("_", " ");
-        nameLabel = new JLabel(username.substring(0, 1).toUpperCase() + username.substring(1) + " User");
+        String roleText = formatRoleName(app.getUserSession().getCurrentRole().toString());
+        nameLabel = new JLabel(roleText + " User");
         nameLabel.setFont(new Font("SansSerif", Font.BOLD, 28));
         nameLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
@@ -54,13 +54,34 @@ public class UserProfilePanel extends JPanel implements ThemeManager.ThemeListen
         int totalRecipes = app.getRecipeService().getAllRecipes().size();
         int favRecipes = app.getRecipeService().getFavoriteRecipes().size();
 
-        String roleText = app.getUserSession().getCurrentRole().toString().replace("_", " ");
+        String roleText = formatRoleName(app.getUserSession().getCurrentRole().toString());
         String userId = app.getUserSession().getUserId() != null ? app.getUserSession().getUserId() : "N/A";
         String mobileNo = app.getUserSession().getMobileNo() != null ? app.getUserSession().getMobileNo() : "N/A";
 
         infoLabel.setText(String.format(
                 "<html>User ID: %s<br>Mobile No: %s<br>Account Type: %s<br>Total Recipes: %d<br>Favorite Recipes: %d<br>Status: Logged In</html>",
-                userId, mobileNo, roleText, totalRecipes, favRecipes));
+                escapeHtml(userId), escapeHtml(mobileNo), escapeHtml(roleText), totalRecipes, favRecipes));
+    }
+
+    private String formatRoleName(String rawRole) {
+        String[] words = rawRole.toLowerCase().split("_");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < words.length; i++) {
+            if (words[i].isEmpty()) {
+                continue;
+            }
+            if (sb.length() > 0) {
+                sb.append(' ');
+            }
+            sb.append(Character.toUpperCase(words[i].charAt(0))).append(words[i].substring(1));
+        }
+        return sb.toString();
+    }
+
+    private String escapeHtml(String value) {
+        return value.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;");
     }
 
     @Override
