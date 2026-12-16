@@ -3,12 +3,15 @@ package ui.panel;
 import model.Recipe;
 import model.UserSession;
 import main.RecipeApp;
+import service.BackupService;
 import ui.dialog.RecipeEditorDialog;
 import util.ThemeManager;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.io.File;
+import java.io.IOException;
 import java.util.*;
 
 public class EditRecipePanel extends JPanel implements ThemeManager.ThemeListener {
@@ -37,6 +40,22 @@ public class EditRecipePanel extends JPanel implements ThemeManager.ThemeListene
         JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 0));
         topPanel.setOpaque(false);
         topPanel.add(addButton);
+
+        if (app.getUserSession().getCurrentRole() == UserSession.Role.ADMIN) {
+            JButton exportButton = new JButton("Export Backup");
+            exportButton.setFont(new Font("SansSerif", Font.BOLD, 14));
+            exportButton.setFocusPainted(false);
+            exportButton.addActionListener(e -> handleExportBackup());
+
+            JButton importButton = new JButton("Import Backup");
+            importButton.setFont(new Font("SansSerif", Font.BOLD, 14));
+            importButton.setFocusPainted(false);
+            importButton.addActionListener(e -> handleImportBackup());
+
+            topPanel.add(exportButton);
+            topPanel.add(importButton);
+        }
+
         add(topPanel, BorderLayout.NORTH);
 
         listPanel = new JPanel();
@@ -145,6 +164,53 @@ public class EditRecipePanel extends JPanel implements ThemeManager.ThemeListene
                 JOptionPane.showMessageDialog(app, app.getRecipeService().getLastError(),
                         "Delete Error", JOptionPane.ERROR_MESSAGE);
             }
+        }
+    }
+
+    private void handleExportBackup() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setSelectedFile(new File("recipes_backup.txt"));
+        if (chooser.showSaveDialog(app) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        BackupService backupService = new BackupService();
+        if (backupService.exportRecipes(app.getRecipeService().getAllRecipes(), chooser.getSelectedFile())) {
+            JOptionPane.showMessageDialog(app, "Backup exported successfully.", "Export Complete",
+                    JOptionPane.INFORMATION_MESSAGE);
+        } else {
+            JOptionPane.showMessageDialog(app, "Failed to export backup.", "Export Error",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void handleImportBackup() {
+        JFileChooser chooser = new JFileChooser();
+        if (chooser.showOpenDialog(app) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(
+                app,
+                "Importing a backup replaces the current recipe list. Continue?",
+                "Confirm Import",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+        BackupService backupService = new BackupService();
+        try {
+            int count = backupService.importAndSaveBackup(chooser.getSelectedFile());
+            if (count == 0) {
+                JOptionPane.showMessageDialog(app, "No valid recipes found in the selected backup file.",
+                        "Import Warning", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            app.getThemeManager().notifyDataListeners();
+            JOptionPane.showMessageDialog(app, "Imported " + count + " recipes successfully.",
+                    "Import Complete", JOptionPane.INFORMATION_MESSAGE);
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(app, "Failed to import backup: " + ex.getMessage(),
+                    "Import Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
