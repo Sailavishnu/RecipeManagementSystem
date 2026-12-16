@@ -192,10 +192,19 @@ public class RecipeEditorDialog extends JDialog implements ThemeManager.ThemeLis
     }
 
     private void saveRecipe() {
-        if (nameField.getText().trim().isEmpty() || ingredientsArea.getText().trim().isEmpty()
-                || stepsArea.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Name, Ingredients, and Steps are required fields.", "Validation Error",
-                    JOptionPane.ERROR_MESSAGE);
+        String name = nameField.getText().trim();
+        String type = typeField.getText().trim();
+        String category = categoryField.getText().trim();
+        String taste = tasteField.getText().trim();
+        String ageSuitability = ageField.getText().trim();
+        String ingredients = ingredientsArea.getText().trim();
+        String steps = stepsArea.getText().trim();
+
+        if (name.isEmpty() || type.isEmpty() || category.isEmpty() || taste.isEmpty()
+                || ageSuitability.isEmpty() || ingredients.isEmpty() || steps.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Name, Type, Category, Taste, Age Suitability, Ingredients, and Steps are required.",
+                    "Validation Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -205,27 +214,27 @@ public class RecipeEditorDialog extends JDialog implements ThemeManager.ThemeLis
                         0, 0, null);
 
         try {
-            recipe.name = nameField.getText().trim();
-            recipe.type = typeField.getText().trim();
-            recipe.category = categoryField.getText().trim();
-            recipe.taste = tasteField.getText().trim();
-            recipe.ageSuitability = ageField.getText().trim();
-            recipe.ingredients = ingredientsArea.getText().trim();
-            recipe.steps = stepsArea.getText().trim();
+            recipe.name = name;
+            recipe.type = type;
+            recipe.category = category;
+            recipe.taste = taste;
+            recipe.ageSuitability = ageSuitability;
+            recipe.ingredients = ingredients;
+            recipe.steps = steps;
             recipe.preparationTime = prepTimeField.getText().trim();
             recipe.cookingTime = cookingTimeField.getText().trim();
-            recipe.servings = servingsField.getText().trim();
-            recipe.calories = Integer.parseInt(caloriesField.getText().trim());
-            recipe.protein = Integer.parseInt(proteinField.getText().trim());
-            recipe.carbs = Integer.parseInt(carbsField.getText().trim());
-            recipe.fiber = Integer.parseInt(fiberField.getText().trim());
-            recipe.fat = Integer.parseInt(fatField.getText().trim());
+            recipe.servings = servingsField.getText().trim().isEmpty() ? "1" : servingsField.getText().trim();
+            recipe.calories = parseNonNegativeInt(caloriesField.getText(), "Calories");
+            recipe.protein = parseNonNegativeInt(proteinField.getText(), "Protein");
+            recipe.carbs = parseNonNegativeInt(carbsField.getText(), "Carbs");
+            recipe.fiber = parseNonNegativeInt(fiberField.getText(), "Fiber");
+            recipe.fat = parseNonNegativeInt(fatField.getText(), "Fat");
             recipe.healthSuggestion = healthSuggestionField.getText().trim();
-            recipe.rating = (Integer) ratingSpinner.getValue();
+            int ratingValue = ((Number) ratingSpinner.getValue()).intValue();
+            recipe.rating = Math.max(1, Math.min(5, ratingValue));
 
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this,
-                    "Nutrition fields (Calories, Protein, Carbs, Fiber, Fat) must be valid numbers.",
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(),
                     "Validation Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -255,6 +264,22 @@ public class RecipeEditorDialog extends JDialog implements ThemeManager.ThemeLis
 
         app.getThemeManager().notifyDataListeners();
         dispose();
+    }
+
+    private int parseNonNegativeInt(String rawValue, String fieldLabel) {
+        String trimmed = rawValue == null ? "" : rawValue.trim();
+        if (trimmed.isEmpty()) {
+            return 0;
+        }
+        try {
+            int parsed = Integer.parseInt(trimmed);
+            if (parsed < 0) {
+                throw new IllegalArgumentException(fieldLabel + " cannot be negative.");
+            }
+            return parsed;
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(fieldLabel + " must be a valid whole number.");
+        }
     }
 
     @Override
