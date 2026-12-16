@@ -32,9 +32,10 @@ public class DataPersistence {
     private static void initializeFiles() {
         try {
             new File(DATA_DIR).mkdirs();
-            // Create recipes file if missing
-            if (!new File(RECIPES_FILE).exists()) {
-                saveRecipesToFile(new ArrayList<Recipe>());
+            // Create recipes file with sample data if missing or empty
+            File recipesFile = new File(RECIPES_FILE);
+            if (!recipesFile.exists() || recipesFile.length() == 0) {
+                saveRecipesToFile(SampleRecipeSeeder.createDefaultRecipes());
             }
             // Create users file if missing
             if (!new File(USERS_FILE).exists()) {
@@ -64,7 +65,13 @@ public class DataPersistence {
                     }
                 }
             }
-            Logger.info("Recipes loaded: " + recipes.size());
+            if (recipes.isEmpty()) {
+                recipes = SampleRecipeSeeder.createDefaultRecipes();
+                saveRecipesToFile(recipes);
+                Logger.info("Seeded default South Indian recipes: " + recipes.size());
+            } else {
+                Logger.info("Recipes loaded: " + recipes.size());
+            }
         } catch (Exception e) {
             setLastError("Error loading recipes", e);
             recipes = new ArrayList<>();
