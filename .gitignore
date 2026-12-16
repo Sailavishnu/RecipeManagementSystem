@@ -1,0 +1,19 @@
+# Compiled artifacts
+bin/
+*.class
+*.jar
+
+# Runtime data & local assets
+data/
+images/
+
+# Legacy & local planning files
+/RecipeApp.java
+prompt.md
+
+# IDE & OS metadata
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
