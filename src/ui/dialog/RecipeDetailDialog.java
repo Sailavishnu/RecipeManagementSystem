@@ -8,9 +8,12 @@ import ui.component.RoundedPanel;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 
 public class RecipeDetailDialog extends JDialog implements ThemeManager.ThemeListener {
     private final Recipe recipe;
@@ -177,18 +180,34 @@ public class RecipeDetailDialog extends JDialog implements ThemeManager.ThemeLis
     private void downloadRecipe(Recipe recipe, String format) {
         String content = recipe.toTextFormat();
 
-        String fileName = recipe.name.replaceAll(" ", "_") + ".txt";
-        String filePath = System.getProperty("user.home") + File.separator + "Downloads" + File.separator + fileName;
+        String safeBaseName = (recipe.name == null || recipe.name.trim().isEmpty())
+                ? "recipe"
+                : recipe.name.trim().replaceAll("[^a-zA-Z0-9_-]", "_");
+        String fileName = safeBaseName + ".txt";
+
+        File downloadsDir = new File(System.getProperty("user.home"), "Downloads");
+        File targetFile;
+        if (downloadsDir.exists() || downloadsDir.mkdirs()) {
+            targetFile = new File(downloadsDir, fileName);
+        } else {
+            JFileChooser chooser = new JFileChooser();
+            chooser.setSelectedFile(new File(fileName));
+            if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+                return;
+            }
+            targetFile = chooser.getSelectedFile();
+        }
 
         try {
-            try (FileWriter writer = new FileWriter(filePath)) {
+            try (BufferedWriter writer = new BufferedWriter(
+                    new OutputStreamWriter(new FileOutputStream(targetFile), StandardCharsets.UTF_8))) {
                 writer.write(content);
             }
-            JOptionPane.showMessageDialog(this, "Text file saved successfully:\n" + filePath, "Download Success",
-                    JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Text file saved successfully:\n" + targetFile.getAbsolutePath(),
+                    "Download Success", JOptionPane.INFORMATION_MESSAGE);
 
         } catch (IOException ex) {
-            ex.printStackTrace();
+            util.Logger.error("Failed to download recipe as " + format, ex);
             JOptionPane.showMessageDialog(this, "Failed to download recipe as " + format + ": " + ex.getMessage(),
                     "Download Error", JOptionPane.ERROR_MESSAGE);
         }
