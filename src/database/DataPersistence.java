@@ -169,20 +169,64 @@ public class DataPersistence {
     }
 
     // USER OPERATIONS
+    private static Properties loadUsersProperties() throws IOException {
+        Properties users = new Properties();
+        File userFile = new File(USERS_FILE);
+        if (!userFile.exists()) {
+            initializeFiles();
+        }
+        try (FileInputStream fis = new FileInputStream(userFile)) {
+            users.load(fis);
+        }
+        return users;
+    }
+
+    public static boolean userExists(String userId) {
+        if (userId == null || userId.trim().isEmpty()) {
+            return false;
+        }
+        try {
+            Properties users = loadUsersProperties();
+            return users.containsKey(userId.trim());
+        } catch (Exception e) {
+            setLastError("Error checking user existence", e);
+            return false;
+        }
+    }
+
+    public static boolean registerUser(String userId, String password, UserSession.Role role) {
+        lastError = "";
+        if (userId == null || userId.trim().isEmpty() || password == null || role == null) {
+            return false;
+        }
+        try {
+            Properties users = loadUsersProperties();
+            String trimmedId = userId.trim();
+            if (users.containsKey(trimmedId)) {
+                return false;
+            }
+            users.setProperty(trimmedId, password + ":" + role.name());
+            try (FileOutputStream fos = new FileOutputStream(USERS_FILE)) {
+                users.store(fos, "User credentials format: username=password:role");
+            }
+            Logger.info("Registered user: " + trimmedId + " (" + role.name() + ")");
+            return true;
+        } catch (Exception e) {
+            setLastError("Error registering user", e);
+            return false;
+        }
+    }
+
     public static Optional<UserSession.Role> validateUser(String userId, String password) {
         lastError = "";
+        if (userId == null || password == null) {
+            return Optional.empty();
+        }
         try {
-            Properties users = new Properties();
-            File userFile = new File(USERS_FILE);
-            if (!userFile.exists()) {
-                initializeFiles();
-            }
-            try (FileInputStream fis = new FileInputStream(userFile)) {
-                users.load(fis);
-            }
-
-            if (users.containsKey(userId)) {
-                String stored = users.getProperty(userId);
+            Properties users = loadUsersProperties();
+            String trimmedId = userId.trim();
+            if (users.containsKey(trimmedId)) {
+                String stored = users.getProperty(trimmedId);
                 String[] parts = stored.split(":", 2);
                 if (parts.length == 2 && parts[0].equals(password)) {
                     return Optional.of(UserSession.Role.valueOf(parts[1]));

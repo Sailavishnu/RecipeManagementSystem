@@ -11,7 +11,9 @@ import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Optional;
 
 public class LoginDialog extends JDialog {
@@ -69,16 +71,23 @@ public class LoginDialog extends JDialog {
 
     private Image loadScaledImage(String imagePath, int width, int height) {
         try {
-            BufferedImage originalImage = ImageIO.read(
-                    getClass().getClassLoader().getResourceAsStream(imagePath));
-
-            if (originalImage != null) {
-                return originalImage.getScaledInstance(width, height, Image.SCALE_SMOOTH);
+            File localFile = new File(imagePath);
+            if (localFile.isFile()) {
+                BufferedImage originalImage = ImageIO.read(localFile);
+                if (originalImage != null) {
+                    return originalImage.getScaledInstance(width, height, Image.SCALE_SMOOTH);
+                }
+            }
+            try (InputStream is = getClass().getClassLoader().getResourceAsStream(imagePath)) {
+                if (is != null) {
+                    BufferedImage originalImage = ImageIO.read(is);
+                    if (originalImage != null) {
+                        return originalImage.getScaledInstance(width, height, Image.SCALE_SMOOTH);
+                    }
+                }
             }
         } catch (IOException e) {
-            System.err.println("❌ Failed to load login image: " + imagePath + ". Error: " + e.getMessage());
-        } catch (NullPointerException e) {
-            System.err.println("❌ Login image file not found in classpath or path is null: " + imagePath);
+            util.Logger.error("Failed to load login image: " + imagePath, e);
         }
         return null;
     }
@@ -273,9 +282,9 @@ public class LoginDialog extends JDialog {
             }
         }
 
-        if (!authService.validatePassword(password)) {
-            errorMessage = "Password does not meet policy. Must be at least 8 characters long and contain at least one lower, one upper, one digit, and one special character.";
-            JOptionPane.showMessageDialog(this, errorMessage, "Login Failed", JOptionPane.ERROR_MESSAGE);
+        String authError = authService.authenticateOrRegister(userId, password, requestedRole);
+        if (authError != null) {
+            JOptionPane.showMessageDialog(this, authError, "Login Failed", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
