@@ -41,6 +41,7 @@ public class RecipeEditorDialog extends JDialog implements ThemeManager.ThemeLis
         if (!app.getUserSession().canManageRecipes()) {
             JOptionPane.showMessageDialog(app, "You do not have permission to edit recipes.", "Access Denied",
                     JOptionPane.ERROR_MESSAGE);
+            dispose();
             return;
         }
 
@@ -298,5 +299,11 @@ public class RecipeEditorDialog extends JDialog implements ThemeManager.ThemeLis
         }
         revalidate();
         repaint();
+    }
+
+    @Override
+    public void dispose() {
+        app.getThemeManager().removeListener(this);
+        super.dispose();
     }
 }

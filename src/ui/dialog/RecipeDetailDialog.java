@@ -250,4 +250,10 @@ public class RecipeDetailDialog extends JDialog implements ThemeManager.ThemeLis
         revalidate();
         repaint();
     }
+
+    @Override
+    public void dispose() {
+        app.getThemeManager().removeListener(this);
+        super.dispose();
+    }
 }
