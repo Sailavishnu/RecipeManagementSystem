@@ -11,7 +11,9 @@ import javax.swing.*;
 import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 
 public class RecipeApp extends JFrame implements ThemeManager.ThemeListener, ThemeManager.RecipeDataListener {
@@ -156,26 +158,38 @@ public class RecipeApp extends JFrame implements ThemeManager.ThemeListener, The
     }
 
     public Image loadImage(String imagePath, int width, int height) {
-        if (imagePath == null || imagePath.isEmpty()) {
-            System.err.println("❌ Cannot load image: imagePath is null or empty.");
+        if (imagePath == null || imagePath.trim().isEmpty()) {
             return null;
         }
 
-        String fullpath = "images/" + imagePath;
-        try {
-            java.io.InputStream is = getClass().getClassLoader().getResourceAsStream(fullpath);
+        String[] candidates = imagePath.contains(".")
+                ? new String[] { imagePath }
+                : new String[] { imagePath, imagePath + ".png", imagePath + ".jpg", imagePath + ".jpeg", imagePath + ".gif" };
 
-            if (is == null) {
-                System.err.println("❌ Image file not found in classpath for: " + fullpath);
-                return null;
+        for (String candidate : candidates) {
+            File localFile = new File("images", candidate);
+            if (localFile.isFile()) {
+                try {
+                    BufferedImage originalImage = ImageIO.read(localFile);
+                    if (originalImage != null) {
+                        return originalImage.getScaledInstance(width, height, Image.SCALE_SMOOTH);
+                    }
+                } catch (IOException e) {
+                    util.Logger.error("Failed to read image file: " + localFile.getPath(), e);
+                }
             }
 
-            BufferedImage originalImage = ImageIO.read(is);
-            if (originalImage != null) {
-                return originalImage.getScaledInstance(width, height, Image.SCALE_SMOOTH);
+            String fullpath = "images/" + candidate;
+            try (InputStream is = getClass().getClassLoader().getResourceAsStream(fullpath)) {
+                if (is != null) {
+                    BufferedImage originalImage = ImageIO.read(is);
+                    if (originalImage != null) {
+                        return originalImage.getScaledInstance(width, height, Image.SCALE_SMOOTH);
+                    }
+                }
+            } catch (IOException e) {
+                util.Logger.error("Failed to read image resource: " + fullpath, e);
             }
-        } catch (IOException e) {
-            System.err.println("❌ Failed to read image stream at path: " + fullpath + ". Error: " + e.getMessage());
         }
         return null;
     }
