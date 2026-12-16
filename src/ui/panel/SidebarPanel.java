@@ -167,10 +167,6 @@ public class SidebarPanel extends ui.component.RoundedPanel implements ThemeMana
             JButton button = entry.getValue();
             ThemeManager.SidebarIcon iconKey = entry.getKey();
 
-            for (java.awt.event.MouseListener listener : button.getMouseListeners()) {
-                button.removeMouseListener(listener);
-            }
-
             boolean isActive = (button == activeButton);
 
             Color currentBg = isActive ? activeBg : sidebarColor;
