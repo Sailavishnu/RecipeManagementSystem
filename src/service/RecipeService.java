@@ -20,35 +20,46 @@ public class RecipeService {
         recipes.clear();
         int maxId = 0;
         for (Recipe recipe : dbRecipes) {
+            if (recipe == null || recipe.id == null) {
+                continue;
+            }
             recipes.put(recipe.id, recipe);
-            try {
-                int idNum = Integer.parseInt(recipe.id.substring(1));
-                if (idNum > maxId) {
-                    maxId = idNum;
+            if (recipe.id.length() > 1) {
+                try {
+                    int idNum = Integer.parseInt(recipe.id.substring(1));
+                    if (idNum > maxId) {
+                        maxId = idNum;
+                    }
+                } catch (NumberFormatException ignored) {
                 }
-            } catch (NumberFormatException ignored) {
             }
         }
         recipeIdCounter.set(maxId + 1);
     }
 
     private void setPlaceholders(Recipe recipe) {
-        if (recipe.ingredients == null || recipe.ingredients.equals("..."))
-            recipe.ingredients = "Placeholder ingredients for " + recipe.name;
-        if (recipe.steps == null || recipe.steps.equals("..."))
-            recipe.steps = "Placeholder steps for " + recipe.name;
+        String safeName = recipe.name != null ? recipe.name.trim() : "Recipe";
+        if (recipe.ingredients == null || recipe.ingredients.equals("...")) {
+            recipe.ingredients = "Placeholder ingredients for " + safeName;
+        }
+        if (recipe.steps == null || recipe.steps.equals("...")) {
+            recipe.steps = "Placeholder steps for " + safeName;
+        }
 
-        String initial = recipe.name.substring(0, 1).toUpperCase();
-        String idNum = recipe.id.substring(1);
+        String initial = safeName.isEmpty() ? "R" : safeName.substring(0, 1).toUpperCase();
+        String idNum = (recipe.id != null && recipe.id.length() > 1) ? recipe.id.substring(1) : "0";
 
-        if (recipe.imageUrl == null || recipe.imageUrl.isEmpty() || recipe.imageUrl.equals(initial))
+        if (recipe.imageUrl == null || recipe.imageUrl.isEmpty() || recipe.imageUrl.equals(initial)) {
             recipe.imageUrl = initial + idNum;
+        }
         if (recipe.detailImageUrl1 == null || recipe.detailImageUrl1.isEmpty()
-                || recipe.detailImageUrl1.equals(initial + "a"))
+                || recipe.detailImageUrl1.equals(initial + "a")) {
             recipe.detailImageUrl1 = recipe.imageUrl + "a";
+        }
         if (recipe.detailImageUrl2 == null || recipe.detailImageUrl2.isEmpty()
-                || recipe.detailImageUrl2.equals(initial + "b"))
+                || recipe.detailImageUrl2.equals(initial + "b")) {
             recipe.detailImageUrl2 = recipe.imageUrl + "b";
+        }
     }
 
     public boolean addNewRecipe(Recipe recipe) {
@@ -115,25 +126,25 @@ public class RecipeService {
             List<String> categories, List<String> ratings, String sortBy) {
         Predicate<Recipe> predicate = recipe -> true;
 
-        if (!types.isEmpty()) {
+        if (types != null && !types.isEmpty()) {
             predicate = predicate.and(recipe -> types.contains(recipe.type));
         }
-        if (!tastes.isEmpty()) {
+        if (tastes != null && !tastes.isEmpty()) {
             predicate = predicate.and(recipe -> tastes.contains(recipe.taste));
         }
-        if (!ages.isEmpty()) {
+        if (ages != null && !ages.isEmpty()) {
             predicate = predicate.and(recipe -> ages.contains(recipe.ageSuitability));
         }
-        if (!categories.isEmpty()) {
+        if (categories != null && !categories.isEmpty()) {
             predicate = predicate.and(recipe -> categories.contains(recipe.category));
         }
 
-        if (!ratings.isEmpty()) {
+        if (ratings != null && !ratings.isEmpty()) {
             try {
-                int exactRating = Integer.parseInt(ratings.get(0));
-                predicate = predicate.and(recipe -> recipe.rating == exactRating);
+                int minRating = Integer.parseInt(ratings.get(0));
+                predicate = predicate.and(recipe -> recipe.rating >= minRating);
             } catch (NumberFormatException e) {
-                // Ignore
+                // Ignore invalid rating filter values
             }
         }
 
@@ -141,9 +152,10 @@ public class RecipeService {
                 .filter(predicate)
                 .collect(Collectors.toList());
 
+        String safeSort = sortBy != null ? sortBy : "";
         Comparator<Recipe> comparator;
 
-        switch (sortBy) {
+        switch (safeSort) {
             case "Rating (High to Low)":
                 comparator = Comparator.comparingInt((Recipe r) -> r.rating).reversed();
                 break;
@@ -160,7 +172,7 @@ public class RecipeService {
                 comparator = Comparator.comparingInt((Recipe r) -> r.fiber).reversed();
                 break;
             default:
-                comparator = Comparator.comparing((Recipe r) -> r.name);
+                comparator = Comparator.comparing(r -> r.name != null ? r.name : "", String.CASE_INSENSITIVE_ORDER);
                 break;
         }
 
@@ -172,12 +184,16 @@ public class RecipeService {
         if (query == null || query.trim().isEmpty()) {
             return getAllRecipes();
         }
-        String lowerCaseQuery = query.toLowerCase();
+        String lowerCaseQuery = query.trim().toLowerCase();
         return recipes.values().stream()
-                .filter(recipe -> recipe.name.toLowerCase().contains(lowerCaseQuery) ||
-                        recipe.type.toLowerCase().contains(lowerCaseQuery) ||
-                        recipe.category.toLowerCase().contains(lowerCaseQuery) ||
-                        recipe.ingredients.toLowerCase().contains(lowerCaseQuery))
+                .filter(recipe -> containsIgnoreCase(recipe.name, lowerCaseQuery) ||
+                        containsIgnoreCase(recipe.type, lowerCaseQuery) ||
+                        containsIgnoreCase(recipe.category, lowerCaseQuery) ||
+                        containsIgnoreCase(recipe.ingredients, lowerCaseQuery))
                 .collect(Collectors.toList());
+    }
+
+    private boolean containsIgnoreCase(String value, String lowerCaseQuery) {
+        return value != null && value.toLowerCase().contains(lowerCaseQuery);
     }
 }
