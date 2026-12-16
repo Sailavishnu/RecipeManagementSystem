@@ -4,10 +4,10 @@
 This is a refactored version of the Recipe Management System that has been converted from a single monolithic file to a modular, well-organized structure WITHOUT ODBC/Oracle database dependencies.
 
 ## Key Changes from Original
-✅ **Removed ODBC/Oracle Dependency** - Uses JSON file-based storage instead  
-✅ **Modular Structure** - Organized into logical packages (model, service, database, ui, util)  
+✅ **Removed ODBC/Oracle Dependency** - Uses local serialized `.dat` and `.properties` file storage instead  
+✅ **Modular Structure** - Organized into logical packages (`model`, `service`, `database`, `ui`, `util`)  
 ✅ **Package Separation** - Clear separation of concerns with dedicated packages  
-✅ **Self-Contained** - No external database required, just JDK + Swing  
+✅ **Self-Contained** - No external database or third-party JARs required, just JDK 8+ and Swing  
 
 ## Project Structure
 ```
@@ -20,11 +20,14 @@ RecipeManagementSystem/
 │   │   └── UserSession.java            (User session management)
 │   ├── service/
 │   │   ├── RecipeService.java          (Recipe business logic)
-│   │   └── AuthenticationService.java  (Authentication logic)
+│   │   ├── AuthenticationService.java  (Authentication logic)
+│   │   └── BackupService.java          (Portable backup export/import)
 │   ├── database/
-│   │   └── DataPersistence.java        (JSON-based data storage)
+│   │   ├── DataPersistence.java        (Serialized .dat & properties storage)
+│   │   └── SampleRecipeSeeder.java     (Default South Indian recipes)
 │   ├── util/
-│   │   └── ThemeManager.java           (Theme management)
+│   │   ├── ThemeManager.java           (Theme management)
+│   │   └── Logger.java                 (Timestamped console logger)
 │   └── ui/
 │       ├── component/
 │       │   ├── RoundedPanel.java       (Custom rounded panel)
@@ -33,18 +36,25 @@ RecipeManagementSystem/
 │       │   ├── SidebarPanel.java       (Navigation sidebar)
 │       │   ├── MainContentPanel.java   (Main content area)
 │       │   ├── FilterPanel.java        (Recipe filtering)
-│       │   ├── EditRecipePanel.java    (Recipe management)
+│       │   ├── EditRecipePanel.java    (Recipe management & backups)
 │       │   ├── RecipeListPanel.java    (Recipe list display)
 │       │   └── UserProfilePanel.java   (User profile)
 │       └── dialog/
 │           ├── LoginDialog.java        (Login interface)
 │           ├── RecipeDetailDialog.java (Recipe details)
-│           └── RecipeEditorDialog.java (Recipe editing)
+│           └── RecipeEditorDialog.java (Recipe editing & validation)
+├── test/
+│   └── service/
+│       ├── RecipeServiceTest.java
+│       └── AuthenticationServiceTest.java
 ├── data/
-│   ├── recipes.json                    (Recipe database)
-│   └── users.json                      (User authentication)
+│   ├── recipes.dat                     (Serialized recipe store, auto-seeded)
+│   └── users.properties                (User credentials store, auto-created)
 ├── images/
 │   └── (place your recipe images here)
+├── compile.bat / compile.sh
+├── run.bat / run.sh
+├── test.bat / test.sh
 └── README.md (this file)
 ```
 
@@ -178,9 +188,18 @@ images/
 ```
 
 ### 2. Initial Data Files
-The application will automatically create:
-- `data/recipes.json` (empty or with sample recipes)
-- `data/users.json` (with default admin account)
+The application will automatically create and seed:
+- `data/recipes.dat` (pre-populated with 8 default South Indian recipes on first launch)
+- `data/users.properties` (with default `admin` account and persisted user registrations)
+
+### 3. Running Tests
+```bash
+# Windows
+test.bat
+
+# macOS/Linux
+./test.sh
+```
 
 ### 3. Default Credentials
 - **Admin Login:**
@@ -292,6 +311,6 @@ For issues or questions:
 4. Check console output for error messages
 
 ---
-**Version:** 2.0 (Refactored, Modular)  
+**Version:** 2.1 (Refactored, Modular, Hardened)  
 **Status:** Production Ready  
-**Database:** JSON File-Based (No ODBC Required)
+**Database:** Local Java Serialization & Properties (`data/recipes.dat`, `data/users.properties`)

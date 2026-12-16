@@ -17,11 +17,11 @@ Your monolithic `RecipeApp.java` (3500+ lines) has been successfully refactored 
 ```
 
 ### Key Improvements
-✅ **No ODBC/Oracle** - Uses JSON file storage instead  
+✅ **No ODBC/Oracle** - Uses local serialized `.dat` & `.properties` storage instead  
 ✅ **Modular** - Each class has single responsibility  
 ✅ **Maintainable** - Easy to find and update individual components  
-✅ **Self-Contained** - Only needs JDK, no external jars  
-✅ **Scalable** - Can easily add new features by extending packages  
+✅ **Self-Contained** - Only needs JDK 8+, no external jars  
+✅ **Tested & Resilient** - Atomic file saves, input validation, backups, and standalone unit tests  
 
 ---
 
@@ -91,9 +91,10 @@ RecipeManagementSystem/
 │           ├── LoginDialog.java       # Advanced login UI
 │           ├── RecipeDetailDialog.java  # Full recipe view
 │           └── RecipeEditorDialog.java  # Recipe form editor
-├── data/                         # Data storage (auto-created)
-│   ├── recipes.json             # Recipe database
-│   └── users.json               # User credentials
+├── data/                         # Data storage (auto-created, gitignored)
+│   ├── recipes.dat              # Serialized recipe database (auto-seeded)
+│   └── users.properties         # User credentials store
+├── test/                         # Standalone unit tests (run via test.bat / test.sh)
 ├── images/                       # Recipe images folder
 ├── bin/                          # Compiled classes (auto-created)
 ├── compile.bat / compile.sh      # Compilation scripts
