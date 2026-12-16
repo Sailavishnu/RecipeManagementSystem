@@ -89,8 +89,15 @@ public class Recipe implements Serializable {
     public String toTextFormat() {
         return String.format(
                 "NAME:%s\nTYPE:%s\nCATEGORY:%s\nTASTE:%s\nAGE:%s\nPREP_TIME:%s\nCOOK_TIME:%s\nSERVINGS:%s\nCALORIES:%d\nPROTEIN:%d\nCARBS:%d\nFIBER:%d\nFAT:%d\nHEALTH_SUGGESTION:%s\nRATING:%d\nINGREDIENTS:%s\nSTEPS:%s",
-                name, type, category, taste, ageSuitability, preparationTime, cookingTime, servings,
-                calories, protein, carbs, fiber, fat, healthSuggestion,
-                rating, ingredients.replace("\n", "|"), steps.replace("\n", "|"));
+                safeStr(name), safeStr(type), safeStr(category), safeStr(taste), safeStr(ageSuitability),
+                safeStr(preparationTime), safeStr(cookingTime), safeStr(servings),
+                calories, protein, carbs, fiber, fat, safeStr(healthSuggestion),
+                rating,
+                safeStr(ingredients).replace("\n", "|"),
+                safeStr(steps).replace("\n", "|"));
+    }
+
+    private String safeStr(String value) {
+        return value != null ? value : "";
     }
 }
