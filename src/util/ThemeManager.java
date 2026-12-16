@@ -33,15 +33,27 @@ public class ThemeManager {
     private final java.util.List<RecipeDataListener> dataListeners = new ArrayList<>();
 
     public void addListener(ThemeListener listener) {
-        listeners.add(listener);
+        if (listener != null && !listeners.contains(listener)) {
+            listeners.add(listener);
+        }
+    }
+
+    public void removeListener(ThemeListener listener) {
+        listeners.remove(listener);
     }
 
     public void addDataListener(RecipeDataListener listener) {
-        dataListeners.add(listener);
+        if (listener != null && !dataListeners.contains(listener)) {
+            dataListeners.add(listener);
+        }
+    }
+
+    public void removeDataListener(RecipeDataListener listener) {
+        dataListeners.remove(listener);
     }
 
     public void notifyDataListeners() {
-        for (RecipeDataListener listener : dataListeners) {
+        for (RecipeDataListener listener : new ArrayList<>(dataListeners)) {
             listener.onRecipeDataChange();
         }
     }
@@ -58,7 +70,7 @@ public class ThemeManager {
     }
 
     private void notifyListeners() {
-        for (ThemeListener listener : listeners) {
+        for (ThemeListener listener : new ArrayList<>(listeners)) {
             listener.onThemeChange(currentTheme);
         }
     }
