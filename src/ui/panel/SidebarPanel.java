@@ -6,20 +6,27 @@ import util.ThemeManager;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
 public class SidebarPanel extends ui.component.RoundedPanel implements ThemeManager.ThemeListener {
     private final RecipeApp app;
     private final Map<ThemeManager.SidebarIcon, JButton> buttons = new HashMap<>();
-    private final Map<ThemeManager.SidebarIcon, String> iconLabels = Map.of(
-            ThemeManager.SidebarIcon.HOME, "Home",
-            ThemeManager.SidebarIcon.SEARCH, "Search",
-            ThemeManager.SidebarIcon.FILTER, "Filter",
-            ThemeManager.SidebarIcon.FAVORITE, "Favorites",
-            ThemeManager.SidebarIcon.EDIT, "Manage",
-            ThemeManager.SidebarIcon.THEME, "Theme",
-            ThemeManager.SidebarIcon.PROFILE, "Profile");
+    private final Map<ThemeManager.SidebarIcon, String> iconLabels = buildIconLabels();
+
+    private static Map<ThemeManager.SidebarIcon, String> buildIconLabels() {
+        Map<ThemeManager.SidebarIcon, String> labels = new EnumMap<>(ThemeManager.SidebarIcon.class);
+        labels.put(ThemeManager.SidebarIcon.HOME, "Home");
+        labels.put(ThemeManager.SidebarIcon.SEARCH, "Search");
+        labels.put(ThemeManager.SidebarIcon.FILTER, "Filter");
+        labels.put(ThemeManager.SidebarIcon.FAVORITE, "Favorites");
+        labels.put(ThemeManager.SidebarIcon.EDIT, "Manage");
+        labels.put(ThemeManager.SidebarIcon.THEME, "Theme");
+        labels.put(ThemeManager.SidebarIcon.PROFILE, "Profile");
+        return Collections.unmodifiableMap(labels);
+    }
 
     private JButton activeButton = null;
 
