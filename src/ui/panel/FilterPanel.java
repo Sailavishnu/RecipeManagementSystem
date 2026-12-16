@@ -19,10 +19,12 @@ public class FilterPanel extends JPanel implements ThemeManager.ThemeListener {
     private final List<JToggleButton> tasteChecks = new ArrayList<>();
     private final List<JToggleButton> ageChecks = new ArrayList<>();
     private final List<JToggleButton> categoryChecks = new ArrayList<>();
+    private final List<JLabel> sectionLabels = new ArrayList<>();
 
     private final JComboBox<String> sortComboBox;
     private final JComboBox<String> ratingFilterComboBox;
     private final JButton applyButton;
+    private final JButton clearButton;
 
     public FilterPanel(RecipeApp app) {
         this.app = app;
@@ -97,7 +99,7 @@ public class FilterPanel extends JPanel implements ThemeManager.ThemeListener {
 
         add(wrapperPanel, BorderLayout.CENTER);
 
-        JPanel footerPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        JPanel footerPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
         footerPanel.setOpaque(false);
 
         applyButton = new JButton("Apply Filters & Sort");
@@ -106,7 +108,14 @@ public class FilterPanel extends JPanel implements ThemeManager.ThemeListener {
         applyButton.setPreferredSize(new Dimension(250, 40));
         applyButton.addActionListener(e -> applyFilterAndSort());
 
+        clearButton = new JButton("Clear Filters");
+        clearButton.setFont(new Font("SansSerif", Font.BOLD, 16));
+        clearButton.setFocusPainted(false);
+        clearButton.setPreferredSize(new Dimension(180, 40));
+        clearButton.addActionListener(e -> clearFilters());
+
         footerPanel.add(applyButton);
+        footerPanel.add(clearButton);
         add(footerPanel, BorderLayout.SOUTH);
 
         onThemeChange(app.getThemeManager().getCurrentTheme());
@@ -116,6 +125,7 @@ public class FilterPanel extends JPanel implements ThemeManager.ThemeListener {
         JLabel label = new JLabel(text);
         label.setFont(new Font("SansSerif", Font.BOLD, 18));
         label.setAlignmentX(Component.LEFT_ALIGNMENT);
+        sectionLabels.add(label);
         return label;
     }
 
@@ -126,13 +136,50 @@ public class FilterPanel extends JPanel implements ThemeManager.ThemeListener {
             JToggleButton toggle = new JToggleButton(option);
             toggle.setFont(new Font("SansSerif", Font.BOLD, 14));
             toggle.setFocusPainted(false);
+            toggle.setContentAreaFilled(true);
+            toggle.setOpaque(true);
             toggle.setBorder(new RoundedBorder(10, 2, Color.LIGHT_GRAY));
             toggle.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            toggle.addActionListener(e -> updateToggleStyles(app.getThemeManager().getCurrentTheme()));
             checkList.add(toggle);
             panel.add(toggle);
         }
         panel.setAlignmentX(Component.LEFT_ALIGNMENT);
         return panel;
+    }
+
+    private void clearFilters() {
+        for (JToggleButton toggle : getAllToggles()) {
+            toggle.setSelected(false);
+        }
+        sortComboBox.setSelectedIndex(0);
+        ratingFilterComboBox.setSelectedIndex(0);
+        updateToggleStyles(app.getThemeManager().getCurrentTheme());
+    }
+
+    private List<JToggleButton> getAllToggles() {
+        List<JToggleButton> all = new ArrayList<>();
+        all.addAll(typeChecks);
+        all.addAll(tasteChecks);
+        all.addAll(ageChecks);
+        all.addAll(categoryChecks);
+        return all;
+    }
+
+    private void updateToggleStyles(ThemeManager.Theme theme) {
+        Color textColor = ThemeManager.getTextColor(theme);
+        Color accentColor = ThemeManager.getAccentColor(theme);
+        Color unselectedBg = ThemeManager.getCardColor(theme);
+
+        for (JToggleButton toggle : getAllToggles()) {
+            boolean selected = toggle.isSelected();
+            toggle.setBackground(selected ? accentColor : unselectedBg);
+            toggle.setForeground(selected ? Color.BLACK : textColor);
+            if (toggle.getBorder() instanceof RoundedBorder) {
+                ((RoundedBorder) toggle.getBorder()).setLineColor(selected ? accentColor.darker() : unselectedBg.darker());
+            }
+        }
+        repaint();
     }
 
     private void applyFilterAndSort() {
@@ -172,9 +219,12 @@ public class FilterPanel extends JPanel implements ThemeManager.ThemeListener {
         Color textColor = ThemeManager.getTextColor(theme);
         Color accentColor = ThemeManager.getAccentColor(theme);
         Color toggleUnselectedBg = ThemeManager.getCardColor(theme);
-        Color toggleSelectedBg = accentColor;
 
         setBackground(contentColor);
+
+        for (JLabel label : sectionLabels) {
+            label.setForeground(textColor);
+        }
 
         sortComboBox.setBackground(toggleUnselectedBg);
         sortComboBox.setForeground(textColor);
@@ -182,6 +232,10 @@ public class FilterPanel extends JPanel implements ThemeManager.ThemeListener {
         ratingFilterComboBox.setForeground(textColor);
         applyButton.setBackground(accentColor);
         applyButton.setForeground(Color.BLACK);
+        clearButton.setBackground(toggleUnselectedBg);
+        clearButton.setForeground(textColor);
+
+        updateToggleStyles(theme);
 
         revalidate();
         repaint();
